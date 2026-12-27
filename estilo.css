@@ -34,6 +34,14 @@ header { display: flex; align-items: baseline; justify-content: space-between; g
 h1 { font: 700 17px/1 var(--display); letter-spacing: -.02em; margin: 0; white-space: nowrap; }
 #ficha { margin: 0; font-size: 13px; color: var(--tinta2); text-align: right; font-variant-numeric: tabular-nums; }
 
+#sugerir { background: none; border: 1px solid var(--linea); border-radius: 6px; min-height: 40px; padding: 4px 12px; margin-block: -8px -2px; font-size: 14px; font-weight: 500; }
+#ficha { margin-left: auto !important; }
+dialog { width: min(520px, calc(100% - 24px)); max-height: 90dvh; overflow-y: auto; background: var(--papel); color: var(--tinta); border: 1px solid var(--linea); border-radius: 8px; padding: 20px 18px; }
+dialog::backdrop { background: rgb(10 16 26 / .55); }
+#sForm { display: grid; gap: 10px; }
+#sForm textarea, #sClave { width: 100%; font: inherit; font-size: 17px; color: var(--tinta); background: var(--mesa); border: 1px solid var(--linea); border-radius: 6px; padding: 10px; min-height: 44px; resize: vertical; }
+#sNovedades { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; color: var(--tinta2); }
+
 #vidriera { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px 6px; }
 .caras { display: flex; justify-content: center; gap: 4px; flex: 1; min-width: 0; }
 figure { margin: 0; }

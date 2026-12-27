@@ -22,6 +22,7 @@
   <header>
     <h1>Al Bies</h1>
     <p id="ficha"></p>
+    <button id="sugerir" type="button" hidden>Sugerir</button>
   </header>
 
   <aside id="vidriera">
@@ -87,11 +88,37 @@
     <button data-ir="tela">Tela</button>
   </nav>
 </div>
+<dialog id="buzon" aria-labelledby="sTitulo">
+  <form id="sForm">
+    <h2 id="sTitulo">Sugerir una mejora</h2>
+    <label for="sTexto">¿Qué cambiarías?</label>
+    <textarea id="sTexto" rows="5" maxlength="2000" placeholder="Por ejemplo: en el talle 44 el escote queda muy abierto, cerralo 1 cm"></textarea>
+    <label for="sClave">Clave</label>
+    <input id="sClave" type="password" autocomplete="off">
+    <label class="llave" for="sDiseno"><input type="checkbox" id="sDiseno" checked> Mandar también el diseño y el talle que estoy viendo</label>
+    <p id="sEstado" role="status"></p>
+    <div class="fila"><button id="sEnviar" class="principal" type="submit">Enviar sugerencia</button><button id="sCerrar" class="suave" type="button">Cerrar</button></div>
+    <h3>Últimas mejoras</h3>
+    <ul id="sNovedades"></ul>
+  </form>
+</dialog>
 <script src="jspdf.umd.min.js"></script>
 <script src="moldes.js"></script>
 <script src="dibujo.js"></script>
 <script src="pdf.js"></script>
+<script src="config.js"></script>
 <script src="app.js"></script>
-<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});</script>
+<script>if ('serviceWorker' in navigator) (function () {
+  var habia = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(function (r) {
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) r.update().catch(function () {}); });
+  }).catch(function () {});
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!habia || document.getElementById('nueva')) { habia = true; return; }
+    var b = document.createElement('button'); b.id = 'nueva'; b.className = 'principal'; b.textContent = 'Hay una versión nueva. Actualizar';
+    b.style.cssText = 'position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 70px);z-index:9';
+    b.onclick = function () { location.reload(); }; document.body.appendChild(b);
+  });
+})();</script>
 </body>
 </html>
