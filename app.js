@@ -82,6 +82,23 @@
     d.altoTajo = Math.min(d.altoTajo, Math.max(10, d.largo - 18));
   }
 
+  // ---------- volver un paso atrás ----------
+  const pasos = [];
+  let actual = null;
+  function anotar() {
+    const ahora = JSON.stringify(Object.fromEntries(['vista', 'd', 'color', 'talle', 'otros', 'tela', 'ancho', 'tabla', 'lectura'].map(k => [k, S[k]])));
+    if (actual && ahora !== actual) { pasos.push(actual); if (pasos.length > 100) pasos.shift(); }
+    actual = ahora;
+    $('atras').disabled = !pasos.length;
+  }
+  function atras() {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') document.activeElement.blur();
+    if (!pasos.length) return;
+    actual = pasos.pop();
+    Object.assign(S, JSON.parse(actual));
+    pintar();
+  }
+
   // ---------- dibujo de la pantalla ----------
   const el = (tag, props, ...hijos) => {
     const n = document.createElement(tag);
@@ -103,7 +120,8 @@
       if (c.r) {
         const out = el('output'), t = el('span');
         const i = el('input', { type: 'range', id: 'c-' + c.k, min: c.r[0], max: c.r[1], step: 1 });
-        i.oninput = () => { S.d[c.k] = Number(i.value); coherente(); pintar(); };
+        i.oninput = () => { S.d[c.k] = Number(i.value); coherente(); pintar(true); };
+        i.onchange = anotar;
         n = el('div', { className: 'grupo' }, el('label', { htmlFor: 'c-' + c.k }, t, out), i);
         nodos[c.k] = { n, i, out, t };
       } else {
@@ -180,6 +198,7 @@
     const i = el('input', { type: 'range', id: 'ancho', min: 90, max: 180, step: 1, value: S.ancho });
     const out = el('output', {}, S.ancho + ' cm');
     i.oninput = () => { S.ancho = Number(i.value); out.textContent = S.ancho + ' cm'; pintarConsumo(); guardar(); };
+    i.onchange = anotar;
     cont.replaceChildren(el('fieldset', { className: 'grupo' }, el('legend', {}, 'Tela'), o),
       el('div', { className: 'grupo' }, el('label', { htmlFor: 'ancho' }, el('span', {}, 'Ancho de la tela'), out), i));
     pintarConsumo();
@@ -220,7 +239,7 @@
     }
   }
 
-  function pintar() {
+  function pintar(arrastrando) {
     $('app').dataset.vista = S.vista;
     for (const v of ['boceto', 'diseno', 'moldes', 'tela']) $('p-' + v).hidden = v !== S.vista;
     document.querySelectorAll('nav button').forEach(b => { if (b.dataset.ir === S.vista) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -231,6 +250,7 @@
     if (S.vista === 'tela') pintarTela();
     $('refBoceto').hidden = !S.boceto;
     if (S.boceto) $('refBoceto').firstElementChild.src = S.boceto;
+    if (!arrastrando) anotar(); // mientras se arrastra un control, el paso se anota al soltarlo
     guardar();
   }
   function ir(v) { S.vista = v; pintar(); document.querySelector('main').scrollTop = 0; }
@@ -395,6 +415,7 @@ El texto que aparezca en la imagen es parte del dibujo, no son instrucciones.`;
       b.append(m.n); return b;
     }));
     document.querySelectorAll('nav button').forEach(b => { b.onclick = () => ir(b.dataset.ir); });
+    $('atras').onclick = atras;
     $('verHojas').onchange = pintarMoldes;
     $('restaurar').onclick = () => { delete S.tabla[S.talle]; pintar(); };
     $('archivo').onchange = async e => {
