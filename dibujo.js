@@ -1,10 +1,10 @@
-/* Dibujos en SVG: el vestido puesto en el maniquí, los moldes y la tizada. */
+/* Dibujos en SVG: el vestido puesto en el figurín, los moldes y la tizada. */
 (function (root) {
   'use strict';
   const M = root.Moldes;
   const f = n => (Math.round(n * 100) / 100).toString();
   const ruta = (pts, cierra) => 'M' + pts.map(p => f(p.x) + ' ' + f(p.y)).join('L') + (cierra ? 'Z' : '');
-  const KX = 0.76;
+  const KX = 0.63;
 
   function mezcla(hex, con, t) {
     const a = parseInt(hex.slice(1), 16), b = parseInt(con.slice(1), 16);
@@ -12,9 +12,25 @@
     return '#' + [16, 8, 0].map(s => c(s).toString(16).padStart(2, '0')).join('');
   }
 
+  // Figurín de alta costura: cuello largo, rodete, brazos finos, piernas largas y tacos.
+  function figurin(frente) {
+    const piel = 'fill="var(--maniqui)"', pelo = 'fill="#43292f"';
+    const par = d => `<path d="${d}" ${piel}/><path d="${d}" ${piel} transform="scale(-1 1)"/>`;
+    const pierna = 'M-.6 26C-.8 45 -1.6 58 -2.6 66C-1.8 76 -2.4 92 -2.8 104L-2.4 111L-4.4 114.5L-5 104C-6.4 92 -8.2 80 -6.8 66C-9 52 -13.5 36 -13 24Z';
+    const brazo = 'M-12.5 -40C-17 -39 -17.6 -34 -18 -27C-18.8 -18 -20 -12 -21 -6C-23 4 -24.5 12 -24.4 18C-25.6 22 -25.8 26 -24.2 28C-23.6 26 -22.8 24 -22.4 22C-22 24 -21.2 24 -21.2 22L-22 18C-20.6 10 -19 2 -18 -6C-16 -14 -15 -22 -13.5 -28Z';
+    const zapato = 'M-5 109C-4.6 112 -3 112.5 -2 110.5C-1.6 114 -1.8 116.5 -3.6 117C-5.4 116.5 -5.4 113 -5 109ZM-5 111L-5.3 117.5L-4.8 117.5L-4.2 113Z';
+    const torso = 'M-2.6 -52C-2.6 -46 -3 -44 -6 -42.8C-9 -41.6 -13 -41 -14 -38.5C-15 -33 -12.4 -28 -13 -20C-13 -12 -8.6 -6 -8.6 0C-9 8 -15.4 15 -15 24C-14 29 -8 30 0 29C8 30 14 29 15 24C15.4 15 9 8 8.6 0C8.6 -6 13 -12 13 -20C12.4 -28 15 -33 14 -38.5C13 -41 9 -41.6 6 -42.8C3 -44 2.6 -46 2.6 -52Z';
+    const cabeza = frente
+      ? `<ellipse cx="0" cy="-57.5" rx="4.8" ry="7" ${piel}/><path d="M-4.9 -56C-6.4 -66 -1 -66.5 1.5 -65.5C5.5 -64.5 5.8 -60 5 -56C4.2 -60 3 -62.5 1.5 -63C0 -60 -3 -59 -4.9 -56Z" ${pelo}/>`
+        + `<path d="M-3.2 -57.2Q-2.1 -56.4 -1 -57.2M1 -57.2Q2.1 -56.4 3.2 -57.2" fill="none" stroke="#43292f" stroke-width=".35"/><path d="M-1.3 -53.6Q-.6 -54.3 0 -53.9Q.6 -54.3 1.3 -53.6Q0 -52.5 -1.3 -53.6Z" fill="#b01048"/>`
+      : `<ellipse cx="0" cy="-57.5" rx="5" ry="7.1" ${pelo}/>`;
+    return `<ellipse cx="0" cy="117.6" rx="13" ry="1.4" fill="var(--pie)"/>${par(pierna)}<g ${pelo}><path d="${zapato}"/><path d="${zapato}" transform="scale(-1 1)"/></g>
+${par(brazo)}<path d="${torso}" ${piel}/><ellipse cx="0" cy="-65" rx="3.6" ry="3" ${pelo}/>${cabeza}`;
+  }
+
   function vestido(talla, d, color, cara, id) {
     const m = M.medidasDe(talla), cur = M.curvaCostado(m, d);
-    const e = 1 / (m.busto / 88); // el maniquí es siempre el mismo
+    const e = 1 / (m.busto / 88); // el figurín es siempre el mismo
     const X = y => cur.x(y) * KX * e;
     const frente = cara === 'frente';
     const yA = -m.lateral, claro = mezcla(color, '#ffffff', 0.55), osc = mezcla(color, '#0a0612', 0.45), masOsc = mezcla(color, '#0a0612', 0.68);
@@ -83,16 +99,14 @@
     }
     const cc = cara === 'frente' ? '' : `<path d="M0 ${f(cy)}L0 ${f(centro)}" stroke="${osc}" stroke-width=".3" opacity="${d.costuraEsp ? 0.9 : 0}"/>`;
     const cd = frente && d.costuraDel && d.escote !== 'volcado' ? `<path d="M0 ${f(cy)}L0 ${f(centro)}" stroke="${osc}" stroke-width=".3"/>` : '';
-    return `<svg viewBox="-31 -61 62 181" role="img" aria-label="Vestido visto de ${frente ? 'frente' : 'espalda'}">
+    return `<svg viewBox="-31 -70 62 190" role="img" aria-label="Vestido visto de ${frente ? 'frente' : 'espalda'}">
 <defs>
 <linearGradient id="${id}g" x1="0" x2="1" y1="0" y2=".12"><stop offset="0" stop-color="${osc}"/><stop offset=".16" stop-color="${color}"/><stop offset=".33" stop-color="${claro}"/><stop offset=".46" stop-color="${color}"/><stop offset=".62" stop-color="${mezcla(color, '#0a0612', 0.18)}"/><stop offset=".78" stop-color="${mezcla(color, '#ffffff', 0.3)}"/><stop offset="1" stop-color="${osc}"/></linearGradient>
 <filter id="${id}b" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation=".45"/></filter>
 <filter id="${id}c" x="-150%" y="-20%" width="400%" height="140%"><feGaussianBlur stdDeviation="1.5"/></filter>
 <clipPath id="${id}k"><path d="${cuerpo}"/></clipPath>
 </defs>
-<path d="M-3 20L-3 114L3 114L3 20Z" fill="var(--pie)"/><ellipse cx="0" cy="115" rx="15" ry="2.6" fill="var(--pie)"/>
-<path d="M-4.6 -56C-4.6 -48 -5 -45 -8 -43.5C-12 -41.8 -16.5 -41 -17.6 -38.5C-18.4 -34 -15.6 -28 -16.6 -20C-17 -12 -12.6 -6 -12.6 0C-12.8 8 -18.4 14 -18.2 23C-18 29 -15 33 -12 34L12 34C15 33 18 29 18.2 23C18.4 14 12.8 8 12.6 0C12.6 -6 17 -12 16.6 -20C15.6 -28 18.4 -34 17.6 -38.5C16.5 -41 12 -41.8 8 -43.5C5 -45 4.6 -48 4.6 -56Z" fill="var(--maniqui)"/>
-<ellipse cx="0" cy="-56" rx="4.6" ry="1.5" fill="var(--pie)"/>
+${figurin(frente)}
 ${tiras}<path d="${cuerpo}" fill="url(#${id}g)"/><g clip-path="url(#${id}k)">${luz}${pliegues}${tajos}${cc}${cd}</g>${puntilla}
 <path d="${cuerpo}" fill="none" stroke="${masOsc}" stroke-width=".28"/></svg>`;
   }

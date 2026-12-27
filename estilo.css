@@ -8,7 +8,7 @@
   --linea: #b6c3d0;
   --tiza: #b01048;      /* tiza de modista */
   --sobreTiza: #ffffff;
-  --maniqui: #c3ced9;
+  --maniqui: #ebcdbd;
   --pie: #a5b3c1;
   --display: 'Syncopate', 'Helvetica Neue', sans-serif;
   --texto: 'Hanken Grotesk', -apple-system, 'Helvetica Neue', sans-serif;
@@ -17,12 +17,12 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --mesa: #101a28; --papel: #1a2738; --tinta: #e6eef6; --tinta2: #9fb1c5; --linea: #38495e;
-    --tiza: #ff7aa5; --sobreTiza: #2a0413; --maniqui: #33445a; --pie: #26354a; color-scheme: dark;
+    --tiza: #ff7aa5; --sobreTiza: #2a0413; --maniqui: #a9806f; --pie: #26354a; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --mesa: #101a28; --papel: #1a2738; --tinta: #e6eef6; --tinta2: #9fb1c5; --linea: #38495e;
-  --tiza: #ff7aa5; --sobreTiza: #2a0413; --maniqui: #33445a; --pie: #26354a; color-scheme: dark;
+  --tiza: #ff7aa5; --sobreTiza: #2a0413; --maniqui: #a9806f; --pie: #26354a; color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
