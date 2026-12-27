@@ -12,20 +12,22 @@
     return '#' + [16, 8, 0].map(s => c(s).toString(16).padStart(2, '0')).join('');
   }
 
-  // Figurín de alta costura: cuello largo, rodete, brazos finos, piernas largas y tacos.
-  function figurin(frente) {
-    const piel = 'fill="var(--maniqui)"', pelo = 'fill="#43292f"';
-    const par = d => `<path d="${d}" ${piel}/><path d="${d}" ${piel} transform="scale(-1 1)"/>`;
-    const pierna = 'M-.6 26C-.8 45 -1.6 58 -2.6 66C-1.8 76 -2.4 92 -2.8 104L-2.4 111L-4.4 114.5L-5 104C-6.4 92 -8.2 80 -6.8 66C-9 52 -13.5 36 -13 24Z';
+  // Figurín de ilustración de moda: tinta suelta, acuarela, piernas larguísimas en pose de pasarela.
+  const TINTA = '#1d1a22', PIEL = '#fcefe6', ROJO = '#d0182f';
+  function figurin(frente, id) {
+    const trazo = `fill="${PIEL}" stroke="${TINTA}" stroke-width=".42" stroke-linejoin="round"`;
+    const par = d => `<path d="${d}" ${trazo}/><path d="${d}" ${trazo} transform="scale(-1 1)"/>`;
+    const piernas = ['M-12.5 24C-13 40 -10 56 -8.4 72C-9.6 86 -8 104 -6.8 120L-4.8 120.5C-4.6 104 -2.6 90 -3.8 73C-2.6 60 -1.2 44 -.6 26Z',
+      'M.6 26C1 44 3.4 58 4.8 72C4.4 86 8.4 102 11.6 117L13.6 116C12 101 9.8 86 9.4 71C10.4 56 13 40 12.5 24Z'];
     const brazo = 'M-12.5 -40C-17 -39 -17.6 -34 -18 -27C-18.8 -18 -20 -12 -21 -6C-23 4 -24.5 12 -24.4 18C-25.6 22 -25.8 26 -24.2 28C-23.6 26 -22.8 24 -22.4 22C-22 24 -21.2 24 -21.2 22L-22 18C-20.6 10 -19 2 -18 -6C-16 -14 -15 -22 -13.5 -28Z';
-    const zapato = 'M-5 109C-4.6 112 -3 112.5 -2 110.5C-1.6 114 -1.8 116.5 -3.6 117C-5.4 116.5 -5.4 113 -5 109ZM-5 111L-5.3 117.5L-4.8 117.5L-4.2 113Z';
+    const zapatos = 'M-7.2 118C-7.6 123 -7 127 -4.6 130.5C-2.8 130 -3.4 125 -4.4 119.5ZM-7 121L-8.6 130.5L-7.8 130.5L-6 123ZM11.4 115C12 120 13.6 124 17 126.5C18.4 125 16 120.5 13.8 114.5ZM11.8 118L11 127L11.8 127L13 121Z';
     const torso = 'M-2.6 -52C-2.6 -46 -3 -44 -6 -42.8C-9 -41.6 -13 -41 -14 -38.5C-15 -33 -12.4 -28 -13 -20C-13 -12 -8.6 -6 -8.6 0C-9 8 -15.4 15 -15 24C-14 29 -8 30 0 29C8 30 14 29 15 24C15.4 15 9 8 8.6 0C8.6 -6 13 -12 13 -20C12.4 -28 15 -33 14 -38.5C13 -41 9 -41.6 6 -42.8C3 -44 2.6 -46 2.6 -52Z';
     const cabeza = frente
-      ? `<ellipse cx="0" cy="-57.5" rx="4.8" ry="7" ${piel}/><path d="M-4.9 -56C-6.4 -66 -1 -66.5 1.5 -65.5C5.5 -64.5 5.8 -60 5 -56C4.2 -60 3 -62.5 1.5 -63C0 -60 -3 -59 -4.9 -56Z" ${pelo}/>`
-        + `<path d="M-3.2 -57.2Q-2.1 -56.4 -1 -57.2M1 -57.2Q2.1 -56.4 3.2 -57.2" fill="none" stroke="#43292f" stroke-width=".35"/><path d="M-1.3 -53.6Q-.6 -54.3 0 -53.9Q.6 -54.3 1.3 -53.6Q0 -52.5 -1.3 -53.6Z" fill="#b01048"/>`
-      : `<ellipse cx="0" cy="-57.5" rx="5" ry="7.1" ${pelo}/>`;
-    return `<ellipse cx="0" cy="117.6" rx="13" ry="1.4" fill="var(--pie)"/>${par(pierna)}<g ${pelo}><path d="${zapato}"/><path d="${zapato}" transform="scale(-1 1)"/></g>
-${par(brazo)}<path d="${torso}" ${piel}/><ellipse cx="0" cy="-65" rx="3.6" ry="3" ${pelo}/>${cabeza}`;
+      ? `<ellipse cx="0" cy="-57.5" rx="4.6" ry="7" ${trazo}/><path d="M-4.6 -53C-7.6 -59 -6 -66.5 0 -65.8C6.4 -66.4 7.4 -59 4.8 -52C4.8 -58 3.4 -62 .2 -63.4C-1.6 -60 -4.6 -59 -4.6 -53Z" fill="${TINTA}"/>`
+        + `<path d="M-3.2 -57.4L-1 -57M1 -57L3.2 -57.4M.3 -56.4L-.2 -54.6" fill="none" stroke="${TINTA}" stroke-width=".4" stroke-linecap="round"/><path d="M-1.3 -52.8Q0 -53.8 1.3 -52.8Q0 -51.6 -1.3 -52.8Z" fill="${ROJO}"/>`
+      : `<ellipse cx="0" cy="-57.5" rx="5" ry="7.1" fill="${TINTA}"/>`;
+    return `<rect x="-31" y="-70" width="62" height="204" rx="2" fill="#fff"/><g filter="url(#${id}t)">${piernas.map(d => `<path d="${d}" ${trazo}/>`).join('')}<path d="${zapatos}" fill="${ROJO}" stroke="${TINTA}" stroke-width=".3"/>
+${par(brazo)}<path d="${torso}" ${trazo}/><ellipse cx=".6" cy="-64.8" rx="3.6" ry="3" fill="${TINTA}"/>${cabeza}</g>`;
   }
 
   function vestido(talla, d, color, cara, id) {
@@ -82,12 +84,15 @@ ${par(brazo)}<path d="${torso}" ${piel}/><ellipse cx="0" cy="-65" rx="3.6" ry="3
       .map(([a, b, c, q, g, z], i) => `<path d="M${a} ${f(b)}Q${c} ${f(q)} ${g} ${f(z)}" fill="none" stroke="${i % 3 ? claro : '#fff'}" stroke-width="${[2.6, 3, 2, 1.8][i]}" opacity=".5" filter="url(#${id}c)" stroke-linecap="round"/>`).join('')
       + [[-8, 2, -1, 16, -4, h * 0.85], [12, 4, 15, 26, 14, h * 0.95], [3, 14, 6, 40, 4, h]]
         .map(([a, b, c, q, g, z]) => `<path d="M${a} ${f(b)}Q${c} ${f(q)} ${g} ${f(z)}" fill="none" stroke="${masOsc}" stroke-width="2.4" opacity=".4" filter="url(#${id}c)" stroke-linecap="round"/>`).join('');
+    // Blancos de la acuarela: el papel asoma donde el pincel no llegó.
+    const aguada = [[-5, -4, 2.2, 9], [7, h * 0.45, 1.8, h * 0.18], [-9, h * 0.72, 2.4, h * 0.14]]
+      .map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${f(y)}" rx="${rx}" ry="${f(ry)}" fill="#fff" opacity=".55" filter="url(#${id}b)" transform="rotate(12 ${x} ${f(y)})"/>`).join('');
     let tajos = '';
     for (const s of [-1, 1]) {
       const esIzq = frente ? s > 0 : s < 0;
       if (d.tajo === 'no' || (d.tajo === 'izquierdo' && !esIzq)) continue;
       const fin = largoDe(s), y = Math.max(8, fin - d.altoTajo), b = s * X(fin);
-      tajos += `<path d="M${f(s * X(y))} ${f(y)}Q${f(b - s * 3)} ${f((y + fin) / 2 + 6)} ${f(b - s * 7.5)} ${f(fin + 1.5)}L${f(b + s * 2)} ${f(fin + 2)}L${f(s * (X(y) + 1.5))} ${f(y)}Z" fill="var(--maniqui)"/><path d="M${f(s * X(y))} ${f(y)}Q${f(b - s * 3)} ${f((y + fin) / 2 + 6)} ${f(b - s * 7.5)} ${f(fin)}" fill="none" stroke="${masOsc}" stroke-width=".5"/>`;
+      tajos += `<path d="M${f(s * X(y))} ${f(y)}Q${f(b - s * 3)} ${f((y + fin) / 2 + 6)} ${f(b - s * 7.5)} ${f(fin + 1.5)}L${f(b + s * 2)} ${f(fin + 2)}L${f(s * (X(y) + 1.5))} ${f(y)}Z" fill="${PIEL}"/><path d="M${f(s * X(y))} ${f(y)}Q${f(b - s * 3)} ${f((y + fin) / 2 + 6)} ${f(b - s * 7.5)} ${f(fin)}" fill="none" stroke="${masOsc}" stroke-width=".5"/>`;
     }
     const enc = `stroke="${mezcla(color, '#ffffff', 0.35)}" fill="none" stroke-linecap="round"`;
     let puntilla = '';
@@ -99,16 +104,18 @@ ${par(brazo)}<path d="${torso}" ${piel}/><ellipse cx="0" cy="-65" rx="3.6" ry="3
     }
     const cc = cara === 'frente' ? '' : `<path d="M0 ${f(cy)}L0 ${f(centro)}" stroke="${osc}" stroke-width=".3" opacity="${d.costuraEsp ? 0.9 : 0}"/>`;
     const cd = frente && d.costuraDel && d.escote !== 'volcado' ? `<path d="M0 ${f(cy)}L0 ${f(centro)}" stroke="${osc}" stroke-width=".3"/>` : '';
-    return `<svg viewBox="-31 -70 62 190" role="img" aria-label="Vestido visto de ${frente ? 'frente' : 'espalda'}">
+    return `<svg viewBox="-31 -70 62 204" role="img" aria-label="Vestido visto de ${frente ? 'frente' : 'espalda'}">
 <defs>
 <linearGradient id="${id}g" x1="0" x2="1" y1="0" y2=".12"><stop offset="0" stop-color="${osc}"/><stop offset=".16" stop-color="${color}"/><stop offset=".33" stop-color="${claro}"/><stop offset=".46" stop-color="${color}"/><stop offset=".62" stop-color="${mezcla(color, '#0a0612', 0.18)}"/><stop offset=".78" stop-color="${mezcla(color, '#ffffff', 0.3)}"/><stop offset="1" stop-color="${osc}"/></linearGradient>
+<filter id="${id}t" filterUnits="userSpaceOnUse" x="-31" y="-70" width="62" height="204"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.3" xChannelSelector="R" yChannelSelector="G"/></filter>
 <filter id="${id}b" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation=".45"/></filter>
 <filter id="${id}c" x="-150%" y="-20%" width="400%" height="140%"><feGaussianBlur stdDeviation="1.5"/></filter>
 <clipPath id="${id}k"><path d="${cuerpo}"/></clipPath>
 </defs>
-${figurin(frente)}
-${tiras}<path d="${cuerpo}" fill="url(#${id}g)"/><g clip-path="url(#${id}k)">${luz}${pliegues}${tajos}${cc}${cd}</g>${puntilla}
-<path d="${cuerpo}" fill="none" stroke="${masOsc}" stroke-width=".28"/></svg>`;
+${figurin(frente, id)}
+<g filter="url(#${id}t)">${tiras}<path d="${cuerpo}" fill="${color}" opacity=".3" transform="translate(-1.3 .9)"/><path d="${cuerpo}" fill="url(#${id}g)" opacity=".82"/><g clip-path="url(#${id}k)">${aguada}${luz}${pliegues}${tajos}${cc}${cd}</g>${puntilla}
+<path d="${cuerpo}" fill="none" stroke="${TINTA}" stroke-width=".45" stroke-linejoin="round"/>
+<path d="${cuerpo}" fill="none" stroke="${TINTA}" stroke-width=".35" stroke-dasharray="14 9 5 17" stroke-linecap="round" transform="translate(.45 .25)"/></g></svg>`;
   }
 
   function moldes(T, nidos, verHojas) {
