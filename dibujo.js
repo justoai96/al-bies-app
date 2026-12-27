@@ -4,7 +4,7 @@
   const M = root.Moldes;
   const f = n => (Math.round(n * 100) / 100).toString();
   const ruta = (pts, cierra) => 'M' + pts.map(p => f(p.x) + ' ' + f(p.y)).join('L') + (cierra ? 'Z' : '');
-  const KX = 0.63;
+  const KX = 0.585;
 
   function mezcla(hex, con, t) {
     const a = parseInt(hex.slice(1), 16), b = parseInt(con.slice(1), 16);
@@ -12,22 +12,69 @@
     return '#' + [16, 8, 0].map(s => c(s).toString(16).padStart(2, '0')).join('');
   }
 
-  // Figurín de ilustración de moda: tinta suelta, acuarela, piernas larguísimas en pose de pasarela.
-  const TINTA = '#1d1a22', PIEL = '#fcefe6', ROJO = '#d0182f';
-  function figurin(frente, id) {
-    const trazo = `fill="${PIEL}" stroke="${TINTA}" stroke-width=".42" stroke-linejoin="round"`;
-    const par = d => `<path d="${d}" ${trazo}/><path d="${d}" ${trazo} transform="scale(-1 1)"/>`;
-    const piernas = ['M-12.5 24C-13 40 -10 56 -8.4 72C-9.6 86 -8 104 -6.8 120L-4.8 120.5C-4.6 104 -2.6 90 -3.8 73C-2.6 60 -1.2 44 -.6 26Z',
-      'M.6 26C1 44 3.4 58 4.8 72C4.4 86 8.4 102 11.6 117L13.6 116C12 101 9.8 86 9.4 71C10.4 56 13 40 12.5 24Z'];
-    const brazo = 'M-12.5 -40C-17 -39 -17.6 -34 -18 -27C-18.8 -18 -20 -12 -21 -6C-23 4 -24.5 12 -24.4 18C-25.6 22 -25.8 26 -24.2 28C-23.6 26 -22.8 24 -22.4 22C-22 24 -21.2 24 -21.2 22L-22 18C-20.6 10 -19 2 -18 -6C-16 -14 -15 -22 -13.5 -28Z';
-    const zapatos = 'M-7.2 118C-7.6 123 -7 127 -4.6 130.5C-2.8 130 -3.4 125 -4.4 119.5ZM-7 121L-8.6 130.5L-7.8 130.5L-6 123ZM11.4 115C12 120 13.6 124 17 126.5C18.4 125 16 120.5 13.8 114.5ZM11.8 118L11 127L11.8 127L13 121Z';
-    const torso = 'M-2.6 -52C-2.6 -46 -3 -44 -6 -42.8C-9 -41.6 -13 -41 -14 -38.5C-15 -33 -12.4 -28 -13 -20C-13 -12 -8.6 -6 -8.6 0C-9 8 -15.4 15 -15 24C-14 29 -8 30 0 29C8 30 14 29 15 24C15.4 15 9 8 8.6 0C8.6 -6 13 -12 13 -20C12.4 -28 15 -33 14 -38.5C13 -41 9 -41.6 6 -42.8C3 -44 2.6 -46 2.6 -52Z';
-    const cabeza = frente
-      ? `<ellipse cx="0" cy="-57.5" rx="4.6" ry="7" ${trazo}/><path d="M-4.6 -53C-7.6 -59 -6 -66.5 0 -65.8C6.4 -66.4 7.4 -59 4.8 -52C4.8 -58 3.4 -62 .2 -63.4C-1.6 -60 -4.6 -59 -4.6 -53Z" fill="${TINTA}"/>`
-        + `<path d="M-3.2 -57.4L-1 -57M1 -57L3.2 -57.4M.3 -56.4L-.2 -54.6" fill="none" stroke="${TINTA}" stroke-width=".4" stroke-linecap="round"/><path d="M-1.3 -52.8Q0 -53.8 1.3 -52.8Q0 -51.6 -1.3 -52.8Z" fill="${ROJO}"/>`
-      : `<ellipse cx="0" cy="-57.5" rx="5" ry="7.1" fill="${TINTA}"/>`;
-    return `<rect x="-31" y="-70" width="62" height="204" rx="2" fill="#fff"/><g filter="url(#${id}t)">${piernas.map(d => `<path d="${d}" ${trazo}/>`).join('')}<path d="${zapatos}" fill="${ROJO}" stroke="${TINTA}" stroke-width=".3"/>
-${par(brazo)}<path d="${torso}" ${trazo}/><ellipse cx=".6" cy="-64.8" rx="3.6" ry="3" fill="${TINTA}"/>${cabeza}</g>`;
+  // Figurín de ilustración de moda: línea de pincel, acuarela plana y papel a la vista.
+  const TINTA = '#17141c', PAPEL = '#fffdfa', SOMBRA = '#f3dccf', ROJO = '#d0182f';
+  // Recorre un trazado (M, L, Q, C) y devuelve puntos, ya pasados por la pose.
+  function muestra(d, pose) {
+    const o = []; let a;
+    d.replace(/([MLQC])([^MLQCZ]*)/g, (_, k, r) => {
+      const n = r.match(/-?[\d.]+/g).map(Number), p = [];
+      for (let i = 0; i < n.length; i += 2) p.push({ x: n[i], y: n[i + 1] });
+      if (p.length === 1) o.push(p[0]);
+      else for (let i = 1; i <= 14; i++) {
+        let q = [a, ...p];
+        while (q.length > 1) q = q.slice(1).map((b, j) => ({ x: q[j].x + (b.x - q[j].x) * i / 14, y: q[j].y + (b.y - q[j].y) * i / 14 }));
+        o.push(q[0]);
+      }
+      a = p[p.length - 1];
+    });
+    return o.map(pose);
+  }
+  // Curva suave que pasa por una lista de números x, y.
+  function curva(n) {
+    const p = [], o = [];
+    for (let i = 0; i < n.length; i += 2) p.push({ x: n[i], y: n[i + 1] });
+    for (let i = 0; i < p.length - 1; i++) {
+      const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], d = p[i + 2] || c;
+      const g = (k, t) => b[k] + t * (c[k] - a[k]) / 2 + t * t * (a[k] - 2.5 * b[k] + 2 * c[k] - d[k] / 2) + t * t * t * (1.5 * (b[k] - c[k]) + (d[k] - a[k]) / 2);
+      for (let j = 0; j < 8; j++) o.push({ x: g('x', j / 8), y: g('y', j / 8) });
+    }
+    return o.concat(p[p.length - 1]);
+  }
+  // Pincelada: engrosa y afina a lo largo del recorrido, con las puntas en fino.
+  function pincel(p, w, color = TINTA, fase = 0) {
+    const n = p.length - 1, A = [], B = [];
+    p.forEach((q, i) => {
+      const a = p[Math.max(0, i - 1)], b = p[Math.min(n, i + 1)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1, t = i / n;
+      const e = w / 2 * (0.5 + 0.5 * Math.sin(t * 7 + fase) ** 2) * Math.min(1, t * 6 + 0.2, (1 - t) * 6 + 0.1);
+      A.push({ x: q.x - (b.y - a.y) / l * e, y: q.y + (b.x - a.x) / l * e }); B.unshift({ x: q.x + (b.y - a.y) / l * e, y: q.y - (b.x - a.x) / l * e });
+    });
+    return `<path d="${ruta(A.concat(B), 1)}" fill="${color}"/>`;
+  }
+
+  function figurin(frente, pose) {
+    const sg = frente ? 1 : -1, C = (n, libre) => curva(n).map(p => (libre ? { x: p.x * sg, y: p.y } : pose({ x: p.x * sg, y: p.y })));
+    const mancha = (p, c) => `<path d="${ruta(p, 1)}" fill="${c}"/>`;
+    const miembro = (a, b, libre) => { const p = C(a, libre), q = C(b, libre); return mancha(p.concat(q), PAPEL) + pincel(q.map(z => ({ x: z.x - sg * 0.7, y: z.y })), 1.7, SOMBRA) + pincel(p, 0.75) + pincel(q, 0.6, TINTA, 1); };
+    const piernas = miembro([-14.6, 22, -14.8, 38, -13.4, 56, -11.6, 70, -11.5, 76, -12.2, 87, -9.8, 103, -7, 116, -7, 120], [-3.9, 120, -4, 114, -4.6, 100, -4.4, 87, -5.4, 76, -5.6, 70, -5.2, 58, -4, 44, -3.2, 28], 1)
+      + miembro([-2.4, 28, 1.4, 44, 4.8, 58, 6.6, 70, 6.9, 76, 8.2, 88, 11.6, 102, 13.9, 114, 14.2, 118], [17.1, 117.5, 16.7, 113, 16.6, 102, 15.8, 88, 13.4, 76, 13, 70, 13.2, 56, 12.4, 40, 11, 24], 1);
+    const zapatos = mancha(C([-7, 118, -7.6, 123, -9.2, 128, -8.6, 131, -6, 131, -3.8, 127, -3.1, 122, -3.9, 118], 1), PAPEL) + mancha(C([14, 117, 15, 122, 18, 127, 21.6, 128.6, 21.6, 126, 18.6, 121, 17.2, 117], 1), PAPEL)
+      + mancha(C([-9, 125.4, -9.9, 129, -9.3, 132.2, -6.6, 132.4, -4, 128.6, -3.3, 124.6, -6, 126.4, -9, 125.4], 1), TINTA) + mancha(C([16.6, 124, 18.6, 127.8, 22, 130, 23.4, 129, 22.4, 126, 19.6, 121.6, 18.9, 123.8, 16.6, 124], 1), TINTA)
+      + [[-7, 117, -7.6, 122, -9.2, 127.4], [-4, 117, -3.3, 121, -3.6, 126], [14.2, 116, 15, 121, 17.4, 125.4], [16.9, 115, 17.8, 119.6, 19.8, 122.6], [-7.4, 119.6, -5.4, 120.5, -3.4, 119.4], [-3.4, 119.5, -2.7, 124, -2.7, 131.6], [13.8, 118, 15.6, 118.8, 17.6, 117.2], [14, 118, 14.4, 122, 14, 129.4]].map(n => pincel(C(n, 1), 1.1)).join('');
+    const brazos = miembro([-11, -42, -14.6, -40, -16.4, -35, -17, -27, -17.8, -17, -19.8, -8, -21.4, 2, -22.8, 12, -23.6, 17, -25, 21, -25, 25, -23.6, 30], [-23.6, 30, -22.4, 29, -21.8, 24, -20.8, 21, -21.4, 17, -20.4, 11, -18.6, 2, -16.4, -8, -14.6, -17, -13.2, -26]) + pincel(C([-23.4, 21, -24, 24, -23.6, 27.4]), 0.35)
+      + miembro([11, -42, 14.6, -40, 17, -34, 19.6, -25, 23.4, -15, 27.2, -6.4, 26.4, -4, 20, -1, 8, 3], [8, -1, 16, -4, 21.8, -7.6, 18.4, -15, 15.2, -23, 13, -28]);
+    const torso = mancha(C([-2.6, -56, -2.7, -48, -4.6, -44.6, -9, -43, -13.6, -41, -14, -36, -12.8, -28, -12.6, -18, -9, 0, -14, 20, 0, 30, 14, 20, 9, 0, 12.6, -18, 12.8, -28, 14, -36, 13.6, -41, 9, -43, 4.6, -44.6, 2.7, -48, 2.6, -56]), PAPEL)
+      + (frente ? mancha(C([-2.6, -52, 0, -49, 2.6, -52, 2.7, -47, 0.8, -45, -2, -48.4, -2.6, -52]), SOMBRA) : '')
+      + [[-2.6, -53, -2.7, -48, -4.6, -44.6, -9, -43, -14.6, -40], [14.6, -40, 9, -43, 4.6, -44.6, 2.7, -48, 2.6, -53]].map(n => pincel(C(n), 0.7)).join('')
+      + (frente ? [[-1.4, -41.2, -4, -41.6, -8.6, -40.4], [1.4, -41.2, 4, -41.6, 8.6, -40.4]] : [[0, -40, 0.4, -26, 0, -8], [-7, -34, -5, -30, -5.4, -25], [7, -34, 5, -30, 5.4, -25]]).map(n => pincel(C(n), 0.4)).join('');
+    const melena = frente
+      ? [1.4, -64.8, -2.4, -63, -4, -59, -4.1, -54.6, -4.4, -50.4, -7, -50, -7.3, -55, -6.6, -61.4, -4.2, -66.2, 0, -67.8, 4.2, -66.2, 6.6, -61.4, 7.2, -55, 7, -50.2, 4.5, -50.6, 4.1, -54.6, 4, -59.4, 3, -62.8, 1.4, -64.8]
+      : [-7, -50, -7.3, -55, -6.6, -61.4, -4.2, -66.2, 0, -67.8, 4.2, -66.2, 6.6, -61.4, 7.3, -55, 7, -50, 3, -48.8, 0, -49.4, -3, -48.8, -7, -50];
+    const cara = frente ? mancha(C([-4.3, -62, -4.4, -57, -3.7, -53, -1.5, -50, 0, -49.5, 1.5, -50, 3.7, -53, 4.4, -57, 4.3, -62, 0, -66, -4.3, -62]), PAPEL)
+      + pincel(C([-4.3, -57, -3.7, -53, -1.5, -50, 0, -49.5, 1.5, -50, 3.7, -53, 4.3, -57]), 0.45)
+      + [[-3.9, -57.9, -2.3, -56.9, -0.9, -57.5, 0.95], [0.9, -57.5, 2.3, -56.9, 3.9, -57.9, 0.95], [-3.9, -59.7, -2.6, -60.3, -1, -59.7, 0.55], [1, -59.7, 2.6, -60.3, 3.9, -59.7, 0.55], [0.4, -58, 0.7, -55.6, -0.4, -54.8, 0.3]].map(n => pincel(C(n.slice(0, 6)), n[6])).join('')
+      + mancha(C([-1.6, -52.7, -0.5, -53.4, 0, -53.1, 0.5, -53.4, 1.6, -52.7, 0, -51.6, -1.6, -52.7]), ROJO) : '';
+    return { piernas: piernas + zapatos, cuerpo: brazos + torso + cara + mancha(C(melena), TINTA) + pincel(C([-5.4, -60, -3.6, -64, -0.6, -66]), 0.45, '#8b8794') };
   }
 
   function vestido(talla, d, color, cara, id) {
@@ -35,7 +82,7 @@ ${par(brazo)}<path d="${torso}" ${trazo}/><ellipse cx=".6" cy="-64.8" rx="3.6" r
     const e = 1 / (m.busto / 88); // el figurín es siempre el mismo
     const X = y => cur.x(y) * KX * e;
     const frente = cara === 'frente';
-    const yA = -m.lateral, claro = mezcla(color, '#ffffff', 0.55), osc = mezcla(color, '#0a0612', 0.45), masOsc = mezcla(color, '#0a0612', 0.68);
+    const yA = -m.lateral;
     // En el frente, el costado izquierdo del cuerpo se ve a la derecha.
     const largoDe = s => {
       const izq = frente ? s > 0 : s < 0;
@@ -61,61 +108,84 @@ ${par(brazo)}<path d="${torso}" ${trazo}/><ellipse cx=".6" cy="-64.8" rx="3.6" r
     const cuerpo = `M${-S.x} ${f(S.y)}${esc}${sisa(1)}L${der.slice(1).map(p => f(p.x) + ' ' + f(p.y)).join('L')}${ruedo}L${izq.slice(0, 40).reverse().map(p => f(p.x) + ' ' + f(p.y)).join('L')}`
       + (frente ? `C${f(-12)} ${f(yA + 0.2)} ${f(-8.2)} ${f(S.y + 5.5)} ${-S.x} ${f(S.y)}Z` : `Q-11 ${f(yA - 0.2)} ${-S.x} ${f(S.y)}Z`);
 
-    const hombro = -42.5;
+    // La pose: torso fino, cadera quebrada hacia la pierna de apoyo y hombros al revés.
+    const sg = frente ? 1 : -1;
+    const pose = p => {
+      const c = Math.exp(-(((p.y - 18) / 24) ** 2)), t = 1 / (1 + Math.exp((p.y + 14) / 6));
+      const fino = 1 - (0.18 + 0.05 * Math.exp(-(((p.y + 1) / 7) ** 2))) / (1 + Math.exp((p.y - 8) / 4)) / (1 + Math.exp(-(p.y + 46)));
+      if (p.y < -49.5) return { x: p.x * 0.88, y: -49.5 + (p.y + 49.5) * 0.88 }; // cabeza chica, como en los figurines
+      return { x: p.x * fino - 2.4 * c * sg, y: p.y + p.x * sg * (0.09 * c - 0.05 * t) };
+    };
+    const linea = s => muestra(s, pose), F = figurin(frente, pose);
     let tiras = '';
     const cruz = !frente && d.breteles === 'cruzados';
     for (const s of [-1, 1]) {
-      const hx = 8.6;
-      tiras += `<path d="M${s * S.x} ${f(S.y + 0.3)}Q${f(cruz ? 0 : s * 7.9)} ${f((S.y + hombro) / 2)} ${f((cruz ? -s : s) * hx)} ${hombro}" fill="none" stroke="${osc}" stroke-width=".95"/>`
-        + `<path d="M${s * S.x} ${f(S.y + 0.3)}Q${f(cruz ? 0 : s * 7.9)} ${f((S.y + hombro) / 2)} ${f((cruz ? -s : s) * hx)} ${hombro}" fill="none" stroke="${color}" stroke-width=".6"/>`;
+      const t = ruta(linea(`M${s * S.x} ${f(S.y + 0.3)}Q${f(cruz ? 0 : s * 7.9)} ${f((S.y - 42.8) / 2)} ${f((cruz ? -s : s) * 8.6)} -42.8`));
+      tiras += `<path d="${t}" fill="none" stroke="${TINTA}" stroke-width="1.15"/><path d="${t}" fill="none" stroke="${color}" stroke-width=".6"/>`;
     }
-    let pliegues = '';
-    if (frente && d.escote === 'volcado') {
-      const k = d.profEscote;
-      for (let i = 1; i <= 4; i++) {
-        const q = cy + 1 + i * (1.6 + k * 0.17), sx = S.x + i * 1.05, sy = S.y + i * 2.1;
-        pliegues += `<path d="M${f(-sx)} ${f(sy)}C${f(-sx * 0.6)} ${f(q + 1)} ${f(sx * 0.6)} ${f(q + 1)} ${f(sx)} ${f(sy)}" fill="none" stroke="${masOsc}" stroke-width="1.1" opacity="${0.62 - i * 0.1}" filter="url(#${id}b)"/>`
-          + `<path d="M${f(-sx * 0.9)} ${f(sy + 0.6)}C${f(-sx * 0.55)} ${f(q + 2.5)} ${f(sx * 0.55)} ${f(q + 2.5)} ${f(sx * 0.9)} ${f(sy + 0.6)}" fill="none" stroke="${claro}" stroke-width="1" opacity="${0.75 - i * 0.1}" filter="url(#${id}b)"/>`;
-      }
-    }
-    // Brillos en diagonal: así se quiebra el satén cortado al bies.
+    // Ruedo con las ondas que hace la falda al bies.
+    const recto = muestra(`M${f(pD.x)} ${f(pD.y)}${ruedo}`, p => p), onda = Math.min(1.5, 0.35 + d.vuelo * 0.1);
+    const bajo = recto.map((p, i) => ({ x: p.x, y: p.y + onda * Math.sin(i / (recto.length - 1) * 6 * Math.PI) }));
+    const en = (u, y) => ({ x: u * X(y), y }), alRuedo = u => bajo[Math.round((1 - u) / 2 * (bajo.length - 1))];
+    const contorno = linea(cuerpo.replace(ruedo, ruta(bajo).replace('M', 'L')));
     const h = d.largo;
-    const luz = [[-13, 8, -4, 24, -9, h * 0.75], [6, -6, 11, 14, 9, h * 0.92], [-2, 22, 3, h * 0.5, -1, h * 0.98], [-14, 30, -11, h * 0.6, -15, h]]
-      .map(([a, b, c, q, g, z], i) => `<path d="M${a} ${f(b)}Q${c} ${f(q)} ${g} ${f(z)}" fill="none" stroke="${i % 3 ? claro : '#fff'}" stroke-width="${[2.6, 3, 2, 1.8][i]}" opacity=".5" filter="url(#${id}c)" stroke-linecap="round"/>`).join('')
-      + [[-8, 2, -1, 16, -4, h * 0.85], [12, 4, 15, 26, 14, h * 0.95], [3, 14, 6, 40, 4, h]]
-        .map(([a, b, c, q, g, z]) => `<path d="M${a} ${f(b)}Q${c} ${f(q)} ${g} ${f(z)}" fill="none" stroke="${masOsc}" stroke-width="2.4" opacity=".4" filter="url(#${id}c)" stroke-linecap="round"/>`).join('');
-    // Blancos de la acuarela: el papel asoma donde el pincel no llegó.
-    const aguada = [[-5, -4, 2.2, 9], [7, h * 0.45, 1.8, h * 0.18], [-9, h * 0.72, 2.4, h * 0.14]]
-      .map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${f(y)}" rx="${rx}" ry="${f(ry)}" fill="#fff" opacity=".55" filter="url(#${id}b)" transform="rotate(12 ${x} ${f(y)})"/>`).join('');
-    let tajos = '';
+    // Pliegue de la falda: nace en u0 a la altura y0 y cae hasta el ruedo en u1; `hasta` lo corta antes.
+    const caida = (u0, y0, u1, w, col, hasta = 1, fase = 0) => {
+      const a = en(u0, y0), b = alRuedo(u1), p = [];
+      for (let i = 0; i <= 24; i++) { const t = i / 24 * hasta; p.push(pose({ x: a.x + (b.x - a.x) * t + 1.1 * Math.sin(t * Math.PI) * (u1 - u0 > 0 ? -1 : 1), y: a.y + (b.y - a.y) * t })); }
+      return pincel(p, col === TINTA ? w : w * Math.min(1, h * hasta / 70), col, fase);
+    };
+    const medio = mezcla(color, '#0a0612', 0.3), tenue = mezcla(color, '#ffffff', 0.42), brillo = mezcla(color, '#ffffff', 0.86);
+    const tira = (n, w, col, fase) => pincel(curva(n).map(p => pose({ x: p.x * sg, y: p.y })), w, col, fase);
+    const satin = caida(0.75 * sg, 20, 0.86 * sg, 6, medio) + caida(-0.1 * sg, 26, -0.17 * sg, 3.6, medio, 1, 1) + caida(-0.8 * sg, 34, -0.8 * sg, 2.6, medio, 1, 2) + caida(0.35 * sg, h * 0.5, 0.5 * sg, 3, medio)
+      + tira([9.6, -14, 7.4, -6, 8.4, 4, 13, 16], 3.4, medio) + tira([-9, -3, -3, 1, 4, 8, 9, 18], 1.8, medio, 1)
+      + caida(-0.5 * sg, 12, -0.5 * sg, 4.2, tenue, 0.97) + caida(0.22 * sg, 22, 0.2 * sg, 3.6, tenue, 0.95, 1) + tira([-8.6, -15, -6.6, -8, -6.2, 0, -8.6, 10], 3, tenue)
+      + caida(-0.56 * sg, 16, -0.52 * sg, 1.9, brillo, 0.72) + caida(0.24 * sg, 34, 0.2 * sg, 1.4, brillo, 0.8, 1) + tira([-8, -13, -6.6, -7, -6.6, -2], 1.3, brillo) + tira([3, 6, 6.4, 13, 7.4, 24], 1.5, brillo);
+    const tintas = caida(-0.12 * sg, 30, -0.17 * sg, 0.7, TINTA) + caida(0.6 * sg, 24, 0.5 * sg, 0.6, TINTA, 1, 2) + caida(-0.86 * sg, h * 0.55, -0.83 * sg, 0.5, TINTA)
+      + tira([-10, 1, -5, 2.4, -1, 6], 0.5) + tira([10, -1, 6, 1, 3, 4.4], 0.45) + tira([-12, 11, -7, 12, -3, 15.6], 0.4);
+    let pliegues = '';
+    if (frente && d.escote === 'volcado') for (let i = 0; i < 4; i++) {
+      const q = cy + 1.6 + i * (2 + d.profEscote * 0.2), sx = S.x + 0.5 + i * 0.9, sy = S.y + 1 + i * 2.2;
+      const c = (dy, k) => linea(`M${f(-sx * k)} ${f(sy + dy)}C${f(-sx * 0.55)} ${f(q + dy + 1.4)} ${f(sx * 0.7)} ${f(q + dy + 2)} ${f(sx * k)} ${f(sy + dy)}`);
+      pliegues += pincel(c(0.9, 0.96), 1.7, medio, i) + pincel(c(2, 0.8), 1, i % 2 ? tenue : brillo, i + 1) + pincel(c(0, 1), 0.6, TINTA, i);
+    }
+    let tajos = '', claros = '';
     for (const s of [-1, 1]) {
       const esIzq = frente ? s > 0 : s < 0;
       if (d.tajo === 'no' || (d.tajo === 'izquierdo' && !esIzq)) continue;
       const fin = largoDe(s), y = Math.max(8, fin - d.altoTajo), b = s * X(fin);
-      tajos += `<path d="M${f(s * X(y))} ${f(y)}Q${f(b - s * 3)} ${f((y + fin) / 2 + 6)} ${f(b - s * 7.5)} ${f(fin + 1.5)}L${f(b + s * 2)} ${f(fin + 2)}L${f(s * (X(y) + 1.5))} ${f(y)}Z" fill="${PIEL}"/><path d="M${f(s * X(y))} ${f(y)}Q${f(b - s * 3)} ${f((y + fin) / 2 + 6)} ${f(b - s * 7.5)} ${f(fin)}" fill="none" stroke="${masOsc}" stroke-width=".5"/>`;
+      const borde = linea(`M${f(s * X(y))} ${f(y)}Q${f(b - s * 3)} ${f((y + fin) / 2 + 4)} ${f(b - s * 10)} ${f(fin + 2)}`);
+      claros += ruta(borde.concat({ x: b + s * 4, y: fin + 3 }, { x: s * (X(y) + 4), y }), 1);
+      tajos += pincel(borde, 0.8);
     }
-    const enc = `stroke="${mezcla(color, '#ffffff', 0.35)}" fill="none" stroke-linecap="round"`;
-    let puntilla = '';
-    if ((d.puntilla === 'escote' || d.puntilla === 'ambos') && !(frente && d.escote === 'volcado')) {
-      puntilla += `<path d="M${-S.x} ${f(S.y)}${esc}" ${enc} stroke-width="2.6" stroke-dasharray=".1 1.5" opacity=".95"/><path d="M${-S.x} ${f(S.y)}${esc}" ${enc} stroke-width=".5"/>`;
-    }
-    if (d.puntilla === 'ruedo' || d.puntilla === 'ambos') {
-      puntilla += `<path d="M${f(pD.x)} ${f(pD.y)}${ruedo}" ${enc} stroke-width="4.5" stroke-dasharray=".1 2.4" opacity=".95"/><path d="M${f(pD.x)} ${f(pD.y - 2.4)}${ruedo.replace(/Q([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)/g, (_, a, b, c, q) => `Q${a} ${f(+b - 2.4)} ${c} ${f(+q - 2.4)}`)}" ${enc} stroke-width=".4"/>`;
-    }
-    const cc = cara === 'frente' ? '' : `<path d="M0 ${f(cy)}L0 ${f(centro)}" stroke="${osc}" stroke-width=".3" opacity="${d.costuraEsp ? 0.9 : 0}"/>`;
-    const cd = frente && d.costuraDel && d.escote !== 'volcado' ? `<path d="M0 ${f(cy)}L0 ${f(centro)}" stroke="${osc}" stroke-width=".3"/>` : '';
+    // Puntilla: ondas que asoman del borde y una banda clara calada adentro.
+    const lineaEscote = linea(`M${-S.x} ${f(S.y)}${esc}`), lineaRuedo = bajo.map(pose), nieve = mezcla(color, '#ffffff', 0.78);
+    let ondas = '', banda = '';
+    const encaje = (p, r, dy) => {
+      let l = r;
+      p.forEach((q, i) => {
+        for (let k = 1; i && k <= 6; k++) {
+          const z = { x: p[i - 1].x + (q.x - p[i - 1].x) * k / 6, y: p[i - 1].y + (q.y - p[i - 1].y) * k / 6 };
+          l += M.dist(p[i - 1], q) / 6;
+          if (l >= r * 1.8) { l = 0; ondas += `<circle cx="${f(z.x)}" cy="${f(z.y + dy * 0.15)}" r="${r}" fill="${nieve}" stroke="${TINTA}" stroke-width=".32"/>`; }
+        }
+      });
+      const t = k => ruta(p.map(q => ({ x: q.x, y: q.y - dy * k })));
+      banda += `<path d="${t(0.5)}" fill="none" stroke="${nieve}" stroke-width="${f(Math.abs(dy))}"/><path d="${t(0.5)}" fill="none" stroke="${medio}" stroke-width="${f(r * 0.7)}" stroke-dasharray=".01 ${f(r * 1.5)}" stroke-linecap="round"/><path d="${t(1)}" fill="none" stroke="${TINTA}" stroke-width=".28"/>`;
+    };
+    if ((d.puntilla === 'escote' || d.puntilla === 'ambos') && !(frente && d.escote === 'volcado')) encaje(lineaEscote, 0.8, -1.7);
+    if (d.puntilla === 'ruedo' || d.puntilla === 'ambos') encaje(lineaRuedo, 1.35, 3.4);
+    const centroCos = (frente ? d.costuraDel && d.escote !== 'volcado' : d.costuraEsp) ? pincel(linea(`M0 ${f(cy)}Q0 ${f(cy + 1)} 0 ${f(cy + 2)}${lado(1).filter(p => p.y > cy + 2 && p.y < centro).map(p => `L0 ${f(p.y)}`).join('')}L0 ${f(centro)}`), 0.4) : '';
+    const costado = s => pincel(linea(`M${s * S.x} ${f(S.y)}${sisa(s)}` + (s > 0 ? der : izq).slice(1).map(p => `L${f(p.x)} ${f(p.y)}`).join('')), s * sg > 0 ? 1.05 : 0.8, TINTA, s);
     return `<svg viewBox="-31 -70 62 204" role="img" aria-label="Vestido visto de ${frente ? 'frente' : 'espalda'}">
 <defs>
-<linearGradient id="${id}g" x1="0" x2="1" y1="0" y2=".12"><stop offset="0" stop-color="${osc}"/><stop offset=".16" stop-color="${color}"/><stop offset=".33" stop-color="${claro}"/><stop offset=".46" stop-color="${color}"/><stop offset=".62" stop-color="${mezcla(color, '#0a0612', 0.18)}"/><stop offset=".78" stop-color="${mezcla(color, '#ffffff', 0.3)}"/><stop offset="1" stop-color="${osc}"/></linearGradient>
-<filter id="${id}t" filterUnits="userSpaceOnUse" x="-31" y="-70" width="62" height="204"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.3" xChannelSelector="R" yChannelSelector="G"/></filter>
-<filter id="${id}b" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation=".45"/></filter>
-<filter id="${id}c" x="-150%" y="-20%" width="400%" height="140%"><feGaussianBlur stdDeviation="1.5"/></filter>
-<clipPath id="${id}k"><path d="${cuerpo}"/></clipPath>
+<filter id="${id}a" filterUnits="userSpaceOnUse" x="-31" y="-32" width="62" height="166"><feTurbulence type="fractalNoise" baseFrequency=".07 .03" numOctaves="3" seed="${frente ? 4 : 9}"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -1.05"/><feComposite in="SourceGraphic" operator="in"/></filter>
+<clipPath id="${id}k"><path d="${ruta(contorno, 1)}"/></clipPath><clipPath id="${id}s"><path d="${claros || 'M0 0'}"/></clipPath>
 </defs>
-${figurin(frente, id)}
-<g filter="url(#${id}t)">${tiras}<path d="${cuerpo}" fill="${color}" opacity=".3" transform="translate(-1.3 .9)"/><path d="${cuerpo}" fill="url(#${id}g)" opacity=".82"/><g clip-path="url(#${id}k)">${aguada}${luz}${pliegues}${tajos}${cc}${cd}</g>${puntilla}
-<path d="${cuerpo}" fill="none" stroke="${TINTA}" stroke-width=".45" stroke-linejoin="round"/>
-<path d="${cuerpo}" fill="none" stroke="${TINTA}" stroke-width=".35" stroke-dasharray="14 9 5 17" stroke-linecap="round" transform="translate(.45 .25)"/></g></svg>`;
+<rect x="-31" y="-70" width="62" height="204" rx="2" fill="${PAPEL}"/>${F.piernas}${F.cuerpo}${ondas}${tiras}
+<path d="${ruta(contorno, 1)}" fill="${color}"/><g clip-path="url(#${id}k)"><rect x="-31" y="-32" width="62" height="166" fill="${medio}" opacity=".6" filter="url(#${id}a)"/>${satin}${tintas}${pliegues}${centroCos}${banda}${pincel(lineaRuedo, 1.7, TINTA, 2)}
+${claros ? `<g clip-path="url(#${id}s)"><rect x="-31" y="-32" width="62" height="166" fill="${mezcla(color, '#0a0612', 0.5)}"/>${F.piernas}</g>${tajos}` : ''}</g>
+${costado(-1)}${costado(1)}${pincel(lineaEscote, 0.8)}</svg>`;
   }
 
   function moldes(T, nidos, verHojas) {
