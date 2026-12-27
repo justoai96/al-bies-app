@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Al Bies, moldería de vestidos</title>
+<meta name="claude:search" content="App para iPhone de moldería de vestidos lenceros al bies en satén y seda, estilo fiesta de los 2000. Se sube un boceto o foto, se ajustan escote, espalda, largo, tajo y ruedo, se elige un talle y se descarga el molde en PDF A4 a tamaño real, con consumo de tela y orden de costura. Generador de patrones de costura, slip dress pattern maker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="fuentes.css">
+<link rel="stylesheet" href="estilo.css">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#dfe6ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101a28" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Al Bies">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/192.png">
+<link rel="apple-touch-icon" href="iconos/180.png">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Al Bies</h1>
+    <p id="ficha"></p>
+  </header>
+
+  <aside id="vidriera">
+    <div class="caras"><figure id="frente"></figure><figure id="dorso"></figure><figure id="refBoceto" hidden><img alt="Tu boceto"></figure></div>
+    <div id="colores" role="group" aria-label="Color del satén"></div>
+  </aside>
+
+  <main>
+    <section id="p-boceto" class="pantalla">
+      <h2>Partí de tu boceto</h2>
+      <p class="intro">Subí un dibujo o una foto del vestido que imaginás. Lo leemos y armamos un lencero al bies lo más parecido posible.</p>
+      <label class="subir" for="archivo">
+        <input type="file" id="archivo" accept="image/*">
+        <img id="miniatura" alt="Tu boceto" hidden>
+        <span id="textoSubir"><b>Elegir boceto o foto</b><small>De la cámara, la fototeca o tus archivos</small></span>
+      </label>
+      <div class="fila"><button id="leer" class="principal" disabled>Leer boceto</button><button id="quitar" class="suave" hidden>Quitar</button></div>
+      <p id="estadoLectura" role="status"></p>
+      <div id="lectura" hidden></div>
+      <h3>O arrancá de un modelo</h3>
+      <div id="modelos"></div>
+    </section>
+
+    <section id="p-diseno" class="pantalla" hidden>
+      <h2>Ajustá el diseño</h2>
+      <div id="controles"></div>
+    </section>
+
+    <section id="p-moldes" class="pantalla" hidden>
+      <h2>Moldes</h2>
+      <h3 id="tTalle">Talle</h3>
+      <div id="talles" class="opciones" role="group" aria-labelledby="tTalle"></div>
+      <details id="tabla"><summary><span>Medidas del cuerpo, talle <span id="talleTabla"></span></span></summary>
+        <p>Es una tabla de referencia. Si tu marca usa otra, cambiala: queda guardada en este dispositivo.</p>
+        <div id="medidas" class="medidas"></div>
+        <button id="restaurar" class="suave">Volver a la tabla original</button>
+      </details>
+      <div id="planos"></div>
+      <label class="llave" for="verHojas"><input type="checkbox" id="verHojas"> Ver cómo se divide en hojas A4</label>
+      <p id="control" class="control"></p>
+      <h3 id="tOtros">Sumar talles a la misma impresión</h3>
+      <div id="otros" class="opciones" role="group" aria-labelledby="tOtros"></div>
+      <button id="pdf" class="principal ancho">Descargar moldes en PDF</button>
+      <p id="estadoPdf" role="status"></p>
+    </section>
+
+    <section id="p-tela" class="pantalla" hidden>
+      <h2>Tela y costura</h2>
+      <div id="telas"></div>
+      <div id="consumo"></div>
+      <div id="tizada"></div>
+      <h3>Además de las piezas grandes</h3>
+      <dl id="extras"></dl>
+      <h3>Orden de costura</h3>
+      <ol id="pasos"></ol>
+    </section>
+  </main>
+
+  <nav aria-label="Secciones">
+    <button data-ir="boceto">Boceto</button>
+    <button data-ir="diseno">Diseño</button>
+    <button data-ir="moldes">Moldes</button>
+    <button data-ir="tela">Tela</button>
+  </nav>
+</div>
+<script src="jspdf.umd.min.js"></script>
+<script src="moldes.js"></script>
+<script src="dibujo.js"></script>
+<script src="pdf.js"></script>
+<script src="app.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});</script>
+</body>
+</html>
