@@ -100,6 +100,13 @@
     <div class="fila"><button id="sEnviar" class="principal" type="submit">Enviar sugerencia</button><button id="sCerrar" class="suave" type="button">Cerrar</button></div>
     <h3>Últimas mejoras</h3>
     <ul id="sNovedades"></ul>
+    <h3>¿Algo quedó mal?</h3>
+    <button id="sVolver" class="suave" type="button">Volver a la versión anterior</button>
+    <div id="sConfirmar" hidden>
+      <p>Se deshace el último cambio de la app, para todos. Tus medidas y diseños guardados no se tocan.</p>
+      <div class="fila"><button id="sSi" class="principal" type="button">Sí, volver</button><button id="sNo" class="suave" type="button">No</button></div>
+    </div>
+    <p id="sEstadoVolver" role="status"></p>
   </form>
 </dialog>
 <script src="jspdf.umd.min.js"></script>

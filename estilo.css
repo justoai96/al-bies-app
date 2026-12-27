@@ -40,6 +40,7 @@ dialog { width: min(520px, calc(100% - 24px)); max-height: 90dvh; overflow-y: au
 dialog::backdrop { background: rgb(10 16 26 / .55); }
 #sForm { display: grid; gap: 10px; }
 #sForm textarea, #sClave { width: 100%; font: inherit; font-size: 17px; color: var(--tinta); background: var(--mesa); border: 1px solid var(--linea); border-radius: 6px; padding: 10px; min-height: 44px; resize: vertical; }
+#sConfirmar { display: grid; gap: 10px; }
 #sNovedades { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; color: var(--tinta2); }
 
 #vidriera { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px 6px; }
